@@ -14,9 +14,10 @@ from src.logger import logging
 class CreateClusters:
     def __init__(self):
         self.pca_config = PCAConfig()
-        
-        
-    def get_dataset_using_pca(self, preprocessed_data: DataFrame):
+        self.pca_object = None
+        self.clustering_model = None
+
+    def get_dataset_using_pca(self, preprocessed_data: DataFrame, fit: bool = True):
         """
             Method Name :   get_dataset_using_pca
             Description :   This method applies PCA over the preprocessed dataset.
@@ -28,17 +29,23 @@ class CreateClusters:
             
         """
         try:
-            pca_object=PCA(**self.pca_config.__dict__).fit(preprocessed_data)
-            reduced_dataset = pca_object.fit_transform(preprocessed_data)
-        
-        
+            if fit:
+                self.pca_object = PCA(**self.pca_config.__dict__)
+                reduced_dataset = self.pca_object.fit_transform(preprocessed_data)
+            elif self.pca_object is not None:
+                reduced_dataset = self.pca_object.transform(preprocessed_data)
+            else:
+                raise ValueError("PCA must be fitted before transforming data.")
+
             logging.info("PCA transformation is done")
-        
+
             return reduced_dataset
         except Exception as e:
                 raise CustomerException(e,sys)
     
-    def initialize_clustering(self, preprocessed_data: DataFrame) -> DataFrame:
+    def initialize_clustering(
+        self, preprocessed_data: DataFrame, fit: bool = True
+    ) -> DataFrame:
         """
         Method Name :   initialize_clustering
         Description :   This method initiates the clustering process 
@@ -53,15 +60,25 @@ class CreateClusters:
             logging.info("Initializing clustering...")
             
             
-            reduced_dataset = self.get_dataset_using_pca(preprocessed_data)
-            
-            model = KMeans(n_clusters=3).fit(reduced_dataset)
+            reduced_dataset = self.get_dataset_using_pca(
+                preprocessed_data, fit=fit
+            )
+            if fit:
+                self.clustering_model = KMeans(
+                    n_clusters=3, random_state=42, n_init=10
+                ).fit(reduced_dataset)
+                labels = self.clustering_model.labels_
+            elif self.clustering_model is not None:
+                labels = self.clustering_model.predict(reduced_dataset)
+            else:
+                raise ValueError("KMeans must be fitted before predicting clusters.")
 
-            preprocessed_data[TARGET_COLUMN] = model.labels_.astype(int)
+            clustered_data = preprocessed_data.copy()
+            clustered_data[TARGET_COLUMN] = labels.astype(int)
             
             logging.info("Clustering is done")
             
-            return preprocessed_data
+            return clustered_data
         
         except Exception as e:
             raise CustomerException(e,sys)

@@ -38,7 +38,7 @@ Step 1. Cloning the repository.
 
 ```
 
-git clone https://github.com/Machine-Learning-01/Customer_segmentation.git
+git clone https://github.com/umang-bhartiya/Customer-Compass.git
 
 ```
 
@@ -74,10 +74,10 @@ export AWS_ACCESS_KEY_ID=<AWS_ACCESS_KEY_ID>
 export AWS_SECRET_ACCESS_KEY=<AWS_SECRET_ACCESS_KEY>
 
 
-export AWS_DEFAULT_REGION=<AWS_DEFAULT_REGION>
+export AWS_DEFAULT_REGION=ap-south-1
 
 
-export MONGODB_URL= <MONGODB_URL>
+export MONGODB_URL=<MONGODB_URL>
 
 
 ```
@@ -102,7 +102,7 @@ Step 7. Prediction application
 
 ```bash
 
-http://localhost:5000/predict
+http://localhost:5000/
 
 ```
 
@@ -113,7 +113,7 @@ http://localhost:5000/predict
 
 ```
 
-docker build --build-arg AWS_ACCESS_KEY_ID=<AWS_ACCESS_KEY_ID> --build-arg AWS_SECRET_ACCESS_KEY=<AWS_SECRET_ACCESS_KEY> --build-arg AWS_DEFAULT_REGION=<AWS_DEFAULT_REGION> --build-arg MONGODB_URL=<MONGODB_URL> . 
+docker build -t customer-compass .
 
 ```
 
@@ -121,7 +121,7 @@ docker build --build-arg AWS_ACCESS_KEY_ID=<AWS_ACCESS_KEY_ID> --build-arg AWS_S
 
 ```
 
-docker run -d -p 5000:5000 <IMAGE_NAME>
+docker run -d -p 5000:5000 -e AWS_ACCESS_KEY_ID=<AWS_ACCESS_KEY_ID> -e AWS_SECRET_ACCESS_KEY=<AWS_SECRET_ACCESS_KEY> -e AWS_DEFAULT_REGION=ap-south-1 -e MONGODB_URL=<MONGODB_URL> customer-compass
 
 ```
 
@@ -163,6 +163,5 @@ From these above models after hyperparameter optimization we selected these two 
 ## Conclusion
 
 - This Project can be used in real-life by Users.
-
 
 
