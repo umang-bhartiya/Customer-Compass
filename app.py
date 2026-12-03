@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Header, HTTPException, Request
 from typing import Optional
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
@@ -12,6 +12,8 @@ from src.pipeline.train_pipeline import TrainPipeline
 from src.constant.application import *
 
 import warnings
+import os
+import secrets
 warnings.filterwarnings('ignore')
 
 app = FastAPI()
@@ -84,8 +86,22 @@ class DataForm:
         self.Total_Promo = form.get('Total_Promo')
         self.NumWebVisitsMonth = form.get('NumWebVisitsMonth')
 
-@app.get("/train")
-async def trainRouteClient():
+@app.post("/train")
+async def trainRouteClient(authorization: Optional[str] = Header(default=None)):
+    training_token = os.getenv("TRAINING_TOKEN")
+    if not training_token:
+        raise HTTPException(status_code=503, detail="Training endpoint is disabled")
+
+    expected_authorization = f"Bearer {training_token}"
+    if authorization is None or not secrets.compare_digest(
+        authorization, expected_authorization
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="A valid bearer token is required",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
     try:
         train_pipeline = TrainPipeline()
 

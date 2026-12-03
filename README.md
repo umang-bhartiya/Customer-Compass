@@ -79,6 +79,8 @@ export AWS_DEFAULT_REGION=ap-south-1
 
 export MONGODB_URL=<MONGODB_URL>
 
+export TRAINING_TOKEN=<TRAINING_TOKEN>
+
 
 ```
 
@@ -94,7 +96,7 @@ Step 6. Train application
 
 ```bash
 
-http://localhost:5000/train
+curl -X POST http://localhost:5000/train -H "Authorization: Bearer $TRAINING_TOKEN"
 
 ```
 
@@ -121,7 +123,7 @@ docker build -t customer-compass .
 
 ```
 
-docker run -d -p 5000:5000 -e AWS_ACCESS_KEY_ID=<AWS_ACCESS_KEY_ID> -e AWS_SECRET_ACCESS_KEY=<AWS_SECRET_ACCESS_KEY> -e AWS_DEFAULT_REGION=ap-south-1 -e MONGODB_URL=<MONGODB_URL> customer-compass
+docker run -d -p 5000:5000 -e AWS_ACCESS_KEY_ID=<AWS_ACCESS_KEY_ID> -e AWS_SECRET_ACCESS_KEY=<AWS_SECRET_ACCESS_KEY> -e AWS_DEFAULT_REGION=ap-south-1 -e MONGODB_URL=<MONGODB_URL> -e TRAINING_TOKEN=<TRAINING_TOKEN> customer-compass
 
 ```
 
